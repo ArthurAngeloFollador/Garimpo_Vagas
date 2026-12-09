@@ -16,11 +16,11 @@ Uso: python3 curriculo.py CV.md VAGA.txt|URL [-o SAIDA.md]
 import html
 import re
 import sys
-import unicodedata
 import urllib.request
 from collections import Counter
 
 import descricao
+from descricao import norm
 
 # Grafias que a chave() não unifica sozinha. Cada string é um grupo de sinônimos.
 SINONIMOS = [
@@ -54,11 +54,6 @@ ROTULO_LISTA = re.compile(r'tecnolog|stack|ferrament|skill|habilidad')
 TOKEN = re.compile(r'\w[\w.+#-]*[\w+#]|\w')
 SEPARADOR = re.compile(r'(?:,\s*|\s+(?:e|and)\s+)(?![^(]*\))')  # fora de parênteses
 URL = re.compile(r'https?://\S+|www\.\S+|\]\([^)]*\)')            # URLs e alvos de link
-
-
-def norm(s):
-    """Minúsculas e sem acento."""
-    return unicodedata.normalize('NFD', s).encode('ascii', 'ignore').decode().lower()
 
 
 def chave(s):
@@ -212,9 +207,12 @@ def adaptar(cv, vaga):
 
 
 def baixar(url):
+    """Baixa uma página http(s), cortada em 5 MB. Recusa file: e outros esquemas, que o urllib leria do disco."""
+    if not re.match(r'https?://', url):
+        raise ValueError(f'só endereços http(s): {url[:80]}')
     pedido = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) garimpo-vagas'})
     with urllib.request.urlopen(pedido, timeout=20) as r:
-        return r.read().decode('utf-8', 'replace')
+        return r.read(5_000_000).decode('utf-8', 'replace')
 
 
 def ler_vaga(origem):
@@ -225,8 +223,8 @@ def ler_vaga(origem):
     pagina = baixar(origem)
     if texto := descricao.da_pagina(pagina):
         return texto
-    pagina = re.sub(r'(?is)<(script|style|noscript)\b.*?</\1>', ' ', pagina)
-    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', pagina))).strip()
+    pagina = re.sub(r'(?is)<(script|style|noscript)\b.*?(?:</\1>|\Z)', ' ', pagina)  # lineares, como em descricao.py
+    return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^<>]+>', ' ', pagina))).strip()
 
 
 def teste():
@@ -248,6 +246,12 @@ def teste():
     novo2, rel2 = adaptar(cv2, 'Vendedora com experiência em negociação e vendas. Inglês intermediário e Totvs.')
     assert 'Atendimento: negociação, vendas e pós-venda' in novo2, novo2
     assert 'não tem (adicione só se for verdade): Totvs, Inglês' in rel2, rel2
+    for perigoso in ('file:///etc/passwd', 'ftp://x.com/a', 'data:text/html,oi'):
+        try:
+            baixar(perigoso)
+            raise AssertionError(perigoso)
+        except ValueError:
+            pass
     print('ok')
 
 

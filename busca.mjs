@@ -6,7 +6,7 @@
 //      node busca.mjs --json    -> salva como o modo normal, mas imprime JSON com todas
 //                                  as aprovadas (campo nova) e não avisa no desktop. Usado pelo app.py
 //      node busca.mjs --teste   -> auto-teste dos filtros, sem rede
-import { readFileSync, writeFileSync, appendFileSync, existsSync } from 'node:fs';
+import { chmodSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFile } from 'node:child_process';
 import { join } from 'node:path';
 import cfg from './config.mjs';
@@ -30,7 +30,11 @@ async function get(url, json = true) {
     signal: AbortSignal.timeout(20000),
   });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  return json ? r.json() : r.text();
+  let corpo = '';
+  for await (const pedaco of r.body.pipeThrough(new TextDecoderStream())) {
+    if ((corpo += pedaco).length > 50e6) throw new Error('resposta grande demais');  // não esgota a memória
+  }
+  return json ? JSON.parse(corpo) : corpo;
 }
 
 // Sites que bloqueiam rajadas: uma requisição por vez, com pausa. Depois do primeiro
@@ -60,17 +64,17 @@ const decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => {
   return n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : m;
 });
 // Decodifica duas vezes: o Greenhouse manda HTML escapado dentro de JSON.
-const texto = (html) => decode(decode(html ?? '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+const texto = (html) => decode(decode(html ?? '').replace(/<[^<>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
 // Descrição: mantém a estrutura do HTML como texto. <h*> e <p><strong>X</strong></p> viram "## X",
 // <li> vira "• ", parágrafo vira linha em branco. O app (descricao.py) mostra isso organizado.
 const paragrafos = (html) => decode(decode(html ?? '')
-  .replace(/<p[^>]*>\s*<(strong|b)>([^<]{1,80})<\/\1>\s*<\/p>/gi, '\n\n## $2\n')
-  .replace(/<h[1-6][^>]*>/gi, '\n\n## ')
-  .replace(/<li[^>]*>/gi, '\n• ')
+  .replace(/<p[^<>]*>\s*<(strong|b)>([^<]{1,80})<\/\1>\s*<\/p>/gi, '\n\n## $2\n')
+  .replace(/<h[1-6][^<>]*>/gi, '\n\n## ')
+  .replace(/<li[^<>]*>/gi, '\n• ')
   .replace(/<br\s*\/?>/gi, '\n')
-  .replace(/<\/?(p|div|h[1-6]|ul|ol|tr|table|section)\b[^>]*>/gi, '\n')
-  .replace(/<\/?(strong|b|em|i|u|span|a|font)\b[^>]*>/gi, '')
-  .replace(/<[^>]+>/g, ' '))
+  .replace(/<\/?(p|div|h[1-6]|ul|ol|tr|table|section)\b[^<>]*>/gi, '\n')
+  .replace(/<\/?(strong|b|em|i|u|span|a|font)\b[^<>]*>/gi, '')
+  .replace(/<[^<>]+>/g, ' '))  // [^<>]: tag sem ">" não faz a regex varrer o resto (ReDoS)
   .replace(/[ \t\u00a0]+/g, ' ')
   .split('\n').map((l) => l.trim()).filter((l) => l !== '##').join('\n')
   .replace(/^•\n+/gm, '• ')                               // <li><p>texto</p></li>
@@ -80,6 +84,17 @@ const norm = (s) => (s ?? '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCas
 const intercalar = (listas) => [...new Set(listas.flatMap((l, i) => l.map((t, j) => [j, i, t]))
   .sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]))];
 const slug = (s) => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+// Só http(s): a URL vai para o navegador e para o vagas.md. Um file:, javascript: ou esquema do sistema
+// (ms-msdt:, smb:) vindo de um site abriria outra coisa que não a vaga.
+const httpUrl = (u) => (URL.canParse(u) && /^https?:$/.test(new URL(u).protocol) ? new URL(u).href : undefined);
+const cel = (s) => String(s ?? '').replace(/\|/g, '/').replace(/\s+/g, ' ').trim();  // célula de tabela ou TSV
+const md = (s) => cel(s).replace(/[\\[\]<>]/g, '\\$&');  // texto de site no Markdown: não abre link nem HTML
+// vagas.md e historico.tsv são dados pessoais: só o dono lê (0600, LGPD art. 46). Cria já fechado e,
+// se o arquivo vem de uma versão antiga, fecha antes de escrever. No Windows vale a pasta do usuário.
+function gravar(arquivo, texto) {
+  if (existsSync(arquivo)) chmodSync(arquivo, 0o600);
+  writeFileSync(arquivo, texto, { mode: 0o600 });
+}
 const enc = encodeURIComponent;
 
 // ── Lugares (IBGE): estados, cidades e distância ────────────────────
@@ -262,6 +277,12 @@ if (TESTE) {
   equal(paragrafos('&lt;p&gt;&lt;strong&gt;About us&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;We <b>build</b>.<br>Fast.</p><ul><li>One</li><li>Two &amp;amp; three</li></ul>'),
     '## About us\n\nWe build.\nFast.\n\n• One\n• Two & three');
   equal(paragrafos('<ul><li><p>Um</p></li><li><p>Dois</p></li></ul>'), '• Um\n\n• Dois');
+  const inicio = Date.now();
+  paragrafos('<p<li'.repeat(1e5)); texto('&lt;'.repeat(1e5));                  // HTML hostil: linear, não trava
+  ok(Date.now() - inicio < 1000);
+  equal(httpUrl('https://x.com/vaga 1'), 'https://x.com/vaga%201');
+  for (const u of ['javascript:alert(1)', 'file:///etc/passwd', 'ms-msdt:/id', '//x.com', undefined]) equal(httpUrl(u), undefined);
+  equal(md('Dev](https://phish.example) <b>|'), 'Dev\\](https://phish.example) \\<b\\>/');
   console.log('ok');
   process.exit(0);
 }
@@ -273,7 +294,7 @@ if (!existsSync(PERFIL)) {
   process.exit(1);
 }
 const P = JSON.parse(readFileSync(PERFIL, 'utf8'));
-P.cargos ??= P.cargo ? [{ cargo: P.cargo, area: P.area, termos: P.termos }] : [];  // perfil antigo: um cargo só
+P.cargos ??= [];
 P.termos = intercalar(P.cargos.map((c) => c.termos ?? [c.cargo]));
 const NIVEL = cfg.niveis[P.nivel] ?? cfg.niveis.qualquer;
 const ESTADO = ESTADOS.get(P.uf);
@@ -452,6 +473,7 @@ respostas.forEach((r, i) => {
   if (r.status === 'rejected') return falhas.push(`${nome} falhou: ${r.reason?.message ?? r.reason}`);
   porFonte[fonte] = (porFonte[fonte] ?? 0) + r.value.length;
   for (const v of r.value) {
+    v.url = httpUrl(v.url);
     const chave = norm(`${v.empresa}|${v.titulo}`);
     if (!v.url || vistas.has(v.url) || vistas.has(chave)) continue;
     vistas.add(v.url).add(chave);
@@ -468,17 +490,12 @@ const aprovadas = brutas.filter((v) => {
 });
 aprovadas.forEach(pontua);
 
-// Histórico: url -> data em que foi vista pela última vez.
-const historico = new Map(
-  existsSync(HISTORICO)
-    ? readFileSync(HISTORICO, 'utf8').split('\n').filter(Boolean).map((l) => l.split('\t').slice(0, 2))
-    : [],
-);
-const ehNova = (v) => {
-  const visto = historico.get(v.url);
-  return !visto || (agora - Date.parse(visto)) / DIA > cfg.rechecarAposDias;
-};
-aprovadas.forEach((v) => { v.nova = ehNova(v); });
+// Histórico (url, data, ...): só as vistas nos últimos rechecarAposDias. As mais velhas já contam como novas,
+// então a linha não serve para nada e sai do arquivo na próxima gravação (LGPD: guardar só o necessário).
+const recentes = (existsSync(HISTORICO) ? readFileSync(HISTORICO, 'utf8').split(/\r?\n/) : [])
+  .filter((l) => (agora - Date.parse(l.split('\t')[1])) / DIA <= cfg.rechecarAposDias);
+const vistasAntes = new Set(recentes.map((l) => l.split('\t')[0]));
+aprovadas.forEach((v) => { v.nova = !vistasAntes.has(v.url); });
 aprovadas.sort((a, b) => b.nota - a.nota);
 const resultado = TODAS ? aprovadas : aprovadas.filter((v) => v.nova);
 
@@ -495,18 +512,20 @@ if (JSON_OUT) {
   }
 }
 
+if (!TODAS) {
+  gravar(HISTORICO, [...recentes, ...resultado.map((v) => [v.url, hoje, v.nota, v.fonte, cel(v.empresa), cel(v.titulo)].join('\t'))]
+    .map((l) => `${l}\n`).join(''));
+}
 if (!TODAS && resultado.length) {
-  const cel = (s) => String(s ?? '').replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
   const secao = [
-    `## ${hoje} ${agora.toTimeString().slice(0, 5)} — ${resultado.length} vagas novas (${cel(P.cargos.map((c) => c.cargo).join(', '))})`,
+    `## ${hoje} ${agora.toTimeString().slice(0, 5)} — ${resultado.length} vagas novas (${md(P.cargos.map((c) => c.cargo).join(', '))})`,
     '',
     '| Nota | Vaga | Empresa | Local | Fonte | Habilidades |',
     '|---:|---|---|---|---|---|',
-    ...resultado.map((v) => `| ${v.nota} | [${cel(v.titulo)}](${v.url}) | ${cel(v.empresa)} | ${cel(v.local)} | ${v.fonte} | ${v.skills.join(', ')} |`),
+    ...resultado.map((v) => `| ${v.nota} | [${md(v.titulo)}](${v.url}) | ${md(v.empresa)} | ${md(v.local)} | ${v.fonte} | ${v.skills.join(', ')} |`),
     '', '',
   ].join('\n');
   const anterior = existsSync(SAIDA) ? readFileSync(SAIDA, 'utf8').replace(/^# .*\n\n/, '') : '';
-  writeFileSync(SAIDA, `# Vagas encontradas\n\n${secao}${anterior}`);
-  appendFileSync(HISTORICO, resultado.map((v) => [v.url, hoje, v.nota, v.fonte, cel(v.empresa), cel(v.titulo)].join('\t') + '\n').join(''));
+  gravar(SAIDA, `# Vagas encontradas\n\n${secao}${anterior}`);
   if (!JSON_OUT) execFile('notify-send', ['-a', 'Garimpo Vagas', '-i', join(PASTA, 'garimpo.svg'), 'Garimpo Vagas', `${resultado.length} vagas novas. Melhor: ${resultado[0].titulo} (${resultado[0].nota})`], () => {});
 }

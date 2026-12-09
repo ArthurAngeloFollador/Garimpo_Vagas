@@ -35,7 +35,8 @@ MARCADOR = re.compile(r'^(?:[-*•·–▪◦]|\d{1,2}[.)])\s+')
 LIMITE = 8000  # caracteres mostrados; o resto fica em "Abrir vaga"
 
 
-def _sem_acento(s):
+def norm(s):
+    """Minúsculas e sem acento."""
     return unicodedata.normalize('NFD', s).encode('ascii', 'ignore').decode().lower()
 
 
@@ -56,11 +57,12 @@ def descolar(texto):
 
 def de_html(h):
     """HTML -> texto com a estrutura: <h*> vira "## ", <li> vira "• ", parágrafo vira linha em branco.
-    O mesmo que paragrafos() no busca.mjs."""
-    for padrao, troca in [(r'(?is)<(script|style|svg)\b.*?</\1>', ' '),
-                          (r'(?i)<p[^>]*>\s*<(strong|b)>([^<]{1,80})</\1>\s*</p>', r'\n\n## \2\n'),
-                          (r'(?i)<h[1-6][^>]*>', '\n\n## '), (r'(?i)<li[^>]*>', '\n• '), (r'(?i)<br\s*/?>', '\n'),
-                          (r'(?i)</?(p|div|h[1-6]|ul|ol|tr|table|section)\b[^>]*>', '\n'), (r'<[^>]+>', '')]:
+    O mesmo que paragrafos() no busca.mjs. As regex são lineares: [^<>] para no próximo "<" e o script sem
+    fechamento vai até o fim (\\Z), então HTML hostil não trava o app (ReDoS)."""
+    for padrao, troca in [(r'(?is)<(script|style|svg)\b.*?(?:</\1>|\Z)', ' '),
+                          (r'(?i)<p[^<>]*>\s*<(strong|b)>([^<]{1,80})</\1>\s*</p>', r'\n\n## \2\n'),
+                          (r'(?i)<h[1-6][^<>]*>', '\n\n## '), (r'(?i)<li[^<>]*>', '\n• '), (r'(?i)<br\s*/?>', '\n'),
+                          (r'(?i)</?(p|div|h[1-6]|ul|ol|tr|table|section)\b[^<>]*>', '\n'), (r'<[^<>]+>', '')]:
         h = re.sub(padrao, troca, h)
     linhas = (re.sub(r'[ \t\xa0]+', ' ', l).strip() for l in html.unescape(h).split('\n'))
     texto = '\n'.join(l for l in linhas if l != '##')
@@ -76,16 +78,16 @@ def da_pagina(pagina):
 def estruturar(texto, colado=False):
     if colado:
         texto = descolar(texto)
-    titulos = {_sem_acento(t) for t in TITULOS_GUPY}
+    titulos = {norm(t) for t in TITULOS_GUPY}
     blocos, secao = [], False  # secao: já passou um título (na Gupy, linha curta depois dele é tópico)
     for linha in (l.strip() for l in texto.replace('\r', '').split('\n')):
         anterior = blocos[-1] if blocos else (None, '')
         titulo = (re.fullmatch(r'#{1,6}\s+(\S.*?)\s*#*', linha) or re.fullmatch(r'\*\*([^*]+)\*\*:?', linha))
         if not linha or re.fullmatch(r'#+', linha):                     # vazia ou título vazio
             blocos.append((None, ''))
-        elif _sem_acento(linha).strip('#*: ') in ('descricao', 'descricao da vaga'):
+        elif norm(linha).strip('#*: ') in ('descricao', 'descricao da vaga'):
             continue                                                    # o app já tem o título "Descrição"                                   # fim de parágrafo
-        elif titulo or _sem_acento(linha.rstrip(':')) in titulos or (linha.endswith(':') and len(linha.split()) <= 8):
+        elif titulo or norm(linha.rstrip(':')) in titulos or (linha.endswith(':') and len(linha.split()) <= 8):
             blocos.append(('titulo', (titulo[1] if titulo else linha).strip('*: ')))
             secao = True
         elif (anterior[0] in ('paragrafo', 'topico') and re.match(f'[{MINUSC}]', linha)
@@ -170,6 +172,12 @@ def teste():
         ('paragrafo', 'Senior Dev na X'), ('titulo', 'O Que Você Vai Fazer'), ('topico', 'APIs.'),
         ('paragrafo', 'Na X, você cresce.'), ('topico', 'Y')]
     assert da_pagina('<html>sem descrição</html>') == ''
+    import time
+    inicio = time.time()
+    for hostil in ('<' * 200_000, '<script ' * 50_000, '<p<li' * 50_000):  # antes: minutos; agora: linear
+        de_html(hostil)
+        estruturar(hostil, colado=True)
+    assert time.time() - inicio < 2, time.time() - inicio
     longo = estruturar(('palavra ' * 199 + 'fim.\n') * 10)   # 10 parágrafos de 1600 caracteres
     assert len(longo) == 7 and 'cortada' in longo[-1][1], len(longo)  # 5 inteiros, 1 cortado e o aviso
     assert len(estruturar('x' * 9000)[0][1]) == LIMITE

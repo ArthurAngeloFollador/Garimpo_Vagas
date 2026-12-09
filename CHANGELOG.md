@@ -3,6 +3,23 @@
 As versões seguem `MAJOR.MINOR.PATCH`. Enquanto o projeto estiver na versão 0, uma versão nova pode mudar o
 formato do `perfil.json` ou o comportamento da busca; quando isso acontecer, fica anotado aqui.
 
+## 0.1.1 - 2026-12-09
+
+Segurança e privacidade.
+
+- O app só abre e só baixa endereços `http` e `https`. Antes, um site podia mandar um endereço `file:` ou de outro
+  programa no lugar da vaga.
+- As regex que limpam o HTML das descrições ficaram lineares. Uma descrição com muitos `<` sem `>` travava a busca
+  e congelava o app.
+- Downloads têm limite de tamanho (uns 50 MB na busca e 5 MB por página de vaga).
+- Título, empresa e local das vagas são escapados no `vagas.md`, para não virarem link ou HTML.
+- Perfil, currículos, histórico e resultados são gravados com permissão `600`; arquivos de versões anteriores
+  são fechados na próxima gravação.
+- O `historico.tsv` guarda só os últimos 30 dias.
+- No Windows, o app procura o `node` a partir da própria pasta, e não da pasta de onde foi aberto.
+- Nova seção sobre privacidade, LGPD e termos de uso dos sites em `docs/dados.md`.
+- Endereço do repositório corrigido para `Garimpo_Vagas`.
+
 ## 0.1.0 - 2026-12-09
 
 Primeira versão pública.

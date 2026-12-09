@@ -32,8 +32,8 @@ PASTA = Path(__file__).resolve().parent
 CACHE = PASTA / 'ultima-busca.json'
 PERFIL = PASTA / 'perfil.json'
 DADOS_CV = PASTA / 'curriculo-dados.json'
-VERSAO = '0.1.0'  # igual ao CHANGELOG.md
-SITE = 'https://github.com/ArthurAngeloFollador/garimpo-vagas'
+VERSAO = '0.1.1'  # igual ao CHANGELOG.md
+SITE = 'https://github.com/ArthurAngeloFollador/Garimpo_Vagas'
 TECLA = '⌘' if sys.platform == 'darwin' else 'Ctrl+'  # para os textos; os atalhos usam <Primary> (Cmd no Mac)
 NIVEIS = {'qualquer': 'Qualquer nível', 'estagio': 'Estágio', 'junior': 'Júnior', 'pleno': 'Pleno', 'senior': 'Sênior'}
 RAIOS = {0: 'Só a cidade', 25: 'Até 25 km', 50: 'Até 50 km', 100: 'Até 100 km'}
@@ -91,6 +91,14 @@ def ler_json(caminho, padrao):
         return padrao
 
 
+def gravar(caminho, texto):
+    """Grava dado pessoal (perfil, currículo, vagas) só com leitura do dono, 0600 (LGPD, art. 46).
+    O chmod antes de escrever também fecha arquivos criados por versões antigas. No Windows vale a pasta do usuário."""
+    caminho.touch(0o600)
+    caminho.chmod(0o600)
+    caminho.write_text(texto, encoding='utf-8')
+
+
 def contagem(n, palavra):
     return f'{n} {palavra}' + ('s' if n != 1 else '')
 
@@ -116,12 +124,6 @@ def cartao_dicas(dicas):
     return cartao
 
 
-def profissoes(p):
-    """[{cargo, area, termos}] do perfil. O perfil antigo tinha um cargo só."""
-    return p.get('cargos') or ([{'cargo': p['cargo'], 'area': p.get('area', ''), 'termos': p.get('termos', [])}]
-                               if p.get('cargo') else [])
-
-
 def resumo(p):
     """'Vendedor, Caixa · Júnior · Erechim, RS (50 km) + remoto'"""
     if not p:
@@ -129,7 +131,7 @@ def resumo(p):
     lugar = (f"{p['cidade']}, {p['uf']}" + (f" ({p['raioKm']} km)" if p.get('raioKm') else '')
              if p.get('cidade') else p.get('uf') or 'Brasil')
     nivel = NIVEIS.get(p.get('nivel')) if p.get('nivel') != 'qualquer' else ''
-    return ' · '.join(filter(None, [', '.join(c['cargo'] for c in profissoes(p)), nivel, lugar + (' + remoto' if p.get('remoto') else '')]))
+    return ' · '.join(filter(None, [', '.join(c['cargo'] for c in p.get('cargos', [])), nivel, lugar + (' + remoto' if p.get('remoto') else '')]))
 
 
 class GarimpoVagas(Adw.Application):
@@ -411,7 +413,7 @@ class GarimpoVagas(Adw.Application):
             self.alerta('A busca falhou', str(resultado))
             return False
         resultado['quando'] = datetime.now().strftime('%d/%m %H:%M')
-        CACHE.write_text(json.dumps(resultado, ensure_ascii=False), encoding='utf-8')
+        gravar(CACHE, json.dumps(resultado, ensure_ascii=False))
         self.carregar(resultado)
         vagas, falhas = resultado['vagas'], resultado.get('falhas', [])
         aviso = Adw.Toast(title=f"{contagem(len(vagas), 'vaga')} · {contagem(sum(v['nova'] for v in vagas), 'nova')}", timeout=5)
@@ -509,7 +511,7 @@ class GarimpoVagas(Adw.Application):
 
         def trocou_estado(*_):
             uf = ufs[estado.get_selected()]
-            nomes = cargos.cidades(uf)
+            nomes = cargos.CIDADES.get(uf, [])
             cidade.set_model(Gtk.StringList.new(['Qualquer cidade'] + nomes))
             cidade.set_sensitive(bool(uf))
             atual = p.get('cidade') if p.get('uf') == uf else ''
@@ -520,7 +522,7 @@ class GarimpoVagas(Adw.Application):
         raio.set_sensitive(cidade.get_selected() > 0)
         estado.connect('notify::selected', trocou_estado)
         cidade.connect('notify::selected', lambda *_: raio.set_sensitive(cidade.get_selected() > 0))
-        for c in profissoes(p):
+        for c in p.get('cargos', []):
             mostrar_profissao(c['cargo'], cargos.achar(c['cargo']), c.get('termos', []))
         digitou()
         entrada.connect('search-changed', digitou)
@@ -563,7 +565,7 @@ class GarimpoVagas(Adw.Application):
                 uf=uf, cidade=cidade.get_selected_item().get_string() if uf and cidade.get_selected() > 0 else '',
                 raioKm=list(RAIOS)[raio.get_selected()], remoto=remoto.get_active(),
                 skills=separar(habilidades.get_text()), evitar=separar(evitar.get_text()))
-            PERFIL.write_text(json.dumps(self.perfil, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+            gravar(PERFIL, json.dumps(self.perfil, ensure_ascii=False, indent=2) + '\n')
             self.atualizar_cabecalho()
             dialogo.close()
             self.buscar()
@@ -707,9 +709,9 @@ class GarimpoVagas(Adw.Application):
         def salvar():
             md = revisar()
             salvos[lang['atual']] = coletar()
-            DADOS_CV.write_text(json.dumps(salvos, ensure_ascii=False, indent=2), encoding='utf-8')
+            gravar(DADOS_CV, json.dumps(salvos, ensure_ascii=False, indent=2))
             destino = PASTA / f"curriculo-{lang['atual']}.md"
-            destino.write_text(md, encoding='utf-8')
+            gravar(destino, md)
             lang['salvo'] = True
             dialogo.close()
             aviso = Adw.Toast(title=f'Currículo salvo em {destino.name}', button_label='Abrir', timeout=6)
@@ -719,7 +721,7 @@ class GarimpoVagas(Adw.Application):
         def rascunho(*_):  # fechou no meio: guarda o que foi digitado para a próxima vez
             if not lang['salvo']:
                 salvos[lang['atual']] = coletar()
-                DADOS_CV.write_text(json.dumps(salvos, ensure_ascii=False, indent=2), encoding='utf-8')
+                gravar(DADOS_CV, json.dumps(salvos, ensure_ascii=False, indent=2))
 
         voltar.connect('clicked', lambda *_: ir(posicao['i'] - 1))
         proximo.connect('clicked', lambda *_: salvar() if nomes[posicao['i']] == 'revisao' else ir(posicao['i'] + 1))
@@ -839,8 +841,8 @@ class GarimpoVagas(Adw.Application):
             relatorio += '\n\nPelo guia de currículo:\n' + '\n'.join(f'• {a}' for a in avisos)
         nome = re.sub(r'[^a-z0-9]+', '-', norm(f"{v['empresa']} {v['titulo']}")).strip('-')[:60]
         saida = PASTA / 'curriculos' / f'cv-{nome}.md'
-        saida.parent.mkdir(exist_ok=True)
-        saida.write_text(novo, encoding='utf-8')
+        saida.parent.mkdir(mode=0o700, exist_ok=True)  # os nomes dos arquivos dizem onde você se candidata
+        gravar(saida, novo)
         dialogo.close()
 
         pronto = Adw.AlertDialog(heading='Currículo adaptado', body=f'Salvo em curriculos/{saida.name}')
@@ -853,4 +855,5 @@ class GarimpoVagas(Adw.Application):
 
 
 if __name__ == '__main__':
+    os.chdir(PASTA)  # o Windows procura o 'node' na pasta atual antes do PATH: a atual passa a ser a do app (CWE-427)
     GarimpoVagas().run()

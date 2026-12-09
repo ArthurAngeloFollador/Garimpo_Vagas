@@ -58,8 +58,8 @@ novo.
 O Ubuntu 24.04 e o Debian 12 têm libadwaita e Node antigos demais.
 
 ```sh
-git clone https://github.com/ArthurAngeloFollador/garimpo-vagas.git
-cd garimpo-vagas
+git clone https://github.com/ArthurAngeloFollador/Garimpo_Vagas.git
+cd Garimpo_Vagas
 python3 app.py
 ```
 
@@ -81,8 +81,11 @@ O passo a passo completo está em [docs/uso.md](docs/uso.md).
 
 O app não tem servidor. As buscas vão direto do seu computador para os sites de vagas, como faria um navegador,
 sem login. O que você digita e o que o app gera (perfil, histórico de vagas vistas, currículos) fica na pasta do
-app. O `.gitignore` já deixa esses arquivos fora do git, então eles não vão para o GitHub por engano. A lista
-completa está em [docs/dados.md](docs/dados.md).
+app e, no Linux e no Mac, só o seu usuário consegue ler. O histórico guarda só os últimos 30 dias. O `.gitignore`
+já deixa esses arquivos fora do git, então eles não vão para o GitHub por engano.
+
+Em [docs/dados.md](docs/dados.md) estão a lista completa do que fica guardado, o que sai do computador, os termos
+de uso dos sites, como o app segue a LGPD e o comando para apagar tudo.
 
 ## Documentação
 
@@ -98,7 +101,8 @@ completa está em [docs/dados.md](docs/dados.md).
 
 - O Indeed ficou de fora porque bloqueia acesso automatizado.
 - O LinkedIn às vezes responde "muitas requisições" (erro 429). Quando isso acontece, o app pula o LinkedIn
-  naquela busca e segue com as outras fontes.
+  naquela busca e segue com as outras fontes. Os termos de uso do LinkedIn proíbem coleta automatizada; para não
+  consultar o LinkedIn, ponha `linkedinTermos: 0` no `config.mjs`.
 - Algumas vagas que o LinkedIn marca como remotas são presenciais. Em áreas como vendas e saúde, o app já começa
   com "Incluir vagas remotas" desligado por causa disso.
 - A descrição das vagas do LinkedIn, do Programathor e da Vagas.com.br é lida da página da vaga. Se um desses

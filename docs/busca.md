@@ -95,7 +95,8 @@ A nota vai de 0 a 100 e só conta palavras:
 ## Vagas novas e histórico
 
 O `historico.tsv` guarda o endereço de cada vaga já vista e a data. Uma vaga é "Nova" se nunca apareceu ou se
-apareceu há mais de 30 dias (`rechecarAposDias`). Apagar o `historico.tsv` faz tudo parecer novo de novo.
+apareceu há mais de 30 dias (`rechecarAposDias`). Por isso a busca tira do arquivo as linhas mais velhas que
+isso. Apagar o `historico.tsv` faz tudo parecer novo de novo.
 
 No modo normal (`node busca.mjs`), as vagas novas também vão para o topo do `vagas.md`, numa seção com a data e a
 hora da busca.

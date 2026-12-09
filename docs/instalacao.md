@@ -23,8 +23,8 @@ abre.
 Depois:
 
 ```sh
-git clone https://github.com/ArthurAngeloFollador/garimpo-vagas.git
-cd garimpo-vagas
+git clone https://github.com/ArthurAngeloFollador/Garimpo_Vagas.git
+cd Garimpo_Vagas
 python3 app.py
 ```
 
@@ -67,15 +67,15 @@ O GTK chega ao Windows pelo [MSYS2](https://www.msys2.org). Instale o MSYS2, abr
 
 ```sh
 pacman -S git mingw-w64-ucrt-x86_64-gtk4 mingw-w64-ucrt-x86_64-libadwaita mingw-w64-ucrt-x86_64-python-gobject mingw-w64-ucrt-x86_64-nodejs
-git clone https://github.com/ArthurAngeloFollador/garimpo-vagas.git
-cd garimpo-vagas
+git clone https://github.com/ArthurAngeloFollador/Garimpo_Vagas.git
+cd Garimpo_Vagas
 python3 app.py
 ```
 
 Para abrir com dois cliques, crie um atalho na área de trabalho com este destino (ajuste a pasta):
 
 ```
-C:\msys64\ucrt64\bin\pythonw.exe C:\Users\<você>\garimpo-vagas\app.py
+C:\msys64\ucrt64\bin\pythonw.exe C:\Users\<você>\Garimpo_Vagas\app.py
 ```
 
 O `pythonw.exe` abre o app sem janela de terminal.
@@ -83,7 +83,7 @@ O `pythonw.exe` abre o app sem janela de terminal.
 Para buscar sozinho, use o Agendador de Tarefas. Este comando, no Prompt de Comando, cria uma busca diária às 9h:
 
 ```
-schtasks /create /tn GarimpoVagas /sc daily /st 09:00 /tr "C:\msys64\ucrt64\bin\node.exe C:\Users\<você>\garimpo-vagas\busca.mjs"
+schtasks /create /tn GarimpoVagas /sc daily /st 09:00 /tr "C:\msys64\ucrt64\bin\node.exe C:\Users\<você>\Garimpo_Vagas\busca.mjs"
 ```
 
 No Windows não aparece aviso na área de trabalho: as vagas novas ficam em `vagas.md` e na lista do app.
@@ -94,8 +94,8 @@ O GTK chega ao Mac pelo [Homebrew](https://brew.sh). No Terminal:
 
 ```sh
 brew install gtk4 libadwaita pygobject3 node python@3.14
-git clone https://github.com/ArthurAngeloFollador/garimpo-vagas.git
-cd garimpo-vagas
+git clone https://github.com/ArthurAngeloFollador/Garimpo_Vagas.git
+cd Garimpo_Vagas
 python3.14 app.py
 ```
 
@@ -108,7 +108,7 @@ Para buscar sozinho, use o cron. Rode `crontab -e` e acrescente a linha abaixo (
 processador Intel o Node fica em `/usr/local/bin/node`):
 
 ```
-0 9,13,18 * * * /opt/homebrew/bin/node /Users/<você>/garimpo-vagas/busca.mjs
+0 9,13,18 * * * /opt/homebrew/bin/node /Users/<você>/Garimpo_Vagas/busca.mjs
 ```
 
 No Mac também não aparece aviso na área de trabalho.

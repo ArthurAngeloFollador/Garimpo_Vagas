@@ -75,6 +75,17 @@ HTML em `CONTEUDO`, no `descricao.py`, e o nome da fonte em `PAGINA`, no `app.py
 **Uma regra do tutorial.** As dicas e os exemplos estão em `PASSOS`, no `guia.py`. As conferências da revisão
 estão em `revisar()`.
 
+## Segurança
+
+Três regras que o código segue e que uma mudança precisa manter:
+
+- toda URL que vem de um site passa por `httpUrl()` no `busca.mjs` (só `http` e `https`) e o `baixar()` do
+  `curriculo.py` recusa outros esquemas;
+- arquivo com dado pessoal é gravado com `gravar()`, que existe no `app.py` e no `busca.mjs` e deixa o arquivo
+  com permissão `600`;
+- regex sobre HTML usa `[^<>]` dentro das tags, para que uma tag sem `>` não faça a busca varrer o texto inteiro a
+  cada `<` (os auto-testes medem isso com HTML hostil).
+
 ## Versões
 
 A versão fica em `VERSAO`, no `app.py`, e aparece em "Sobre". A cada versão, atualize as duas coisas: `VERSAO`

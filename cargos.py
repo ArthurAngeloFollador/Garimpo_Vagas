@@ -33,14 +33,10 @@ def _ler_cargos():
 CARGOS = _ler_cargos()
 POPULARES = [c for i, c in enumerate(CARGOS) if i == 0 or CARGOS[i - 1].area != c.area]  # o 1º de cada área
 ESTADOS = [tuple(linha.split('\t')) for linha in _linhas('estados.tsv')]  # [(UF, nome)]
-_CIDADES = {}
+CIDADES = {}  # UF -> [nomes]
 for _linha in _linhas('cidades.tsv'):
     _uf, _nome, *_ = _linha.split('\t')
-    _CIDADES.setdefault(_uf, []).append(_nome)
-
-
-def cidades(uf):
-    return _CIDADES.get(uf, [])
+    CIDADES.setdefault(_uf, []).append(_nome)
 
 
 def achar(texto):
@@ -74,7 +70,7 @@ def sugerir(texto, n=12):
 
 def teste():
     assert len(ESTADOS) == 27 and ('RS', 'Rio Grande do Sul') in ESTADOS
-    assert 'Erechim' in cidades('RS') and len(cidades('MG')) > 800
+    assert 'Erechim' in CIDADES['RS'] and len(CIDADES['MG']) > 800
     assert sugerir('vend')[0].nome == 'Vendedor', sugerir('vend')
     assert 'Promotor de vendas' in [c.nome for c in sugerir('vend')]
     assert sugerir('vendedro')[0].nome == 'Vendedor'              # erro de digitação

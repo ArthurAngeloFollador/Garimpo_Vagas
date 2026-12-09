@@ -15,6 +15,18 @@ Tudo fica na pasta do app. Nenhum desses arquivos vai para o git: o `.gitignore`
 | `curriculos/` | As cópias adaptadas a cada vaga |
 | `cv.md` | Opcional. Se existir e não houver `curriculo-pt.md`, o app usa como currículo em português |
 
+No Linux e no Mac, o app e a busca gravam esses arquivos com permissão `600` (e `700` na pasta `curriculos/`):
+só o seu usuário lê e escreve, e outras contas do mesmo computador não abrem. No Windows a proteção vem da pasta,
+então deixe o app dentro da sua pasta de usuário, como `C:\Users\<você>\Garimpo_Vagas`.
+
+O `historico.tsv` guarda só as vagas vistas nos últimos 30 dias (`rechecarAposDias`). Depois disso a vaga já
+voltaria como nova, então a busca tira a linha do arquivo. O `ultima-busca.json` é trocado a cada busca. O
+`vagas.md` vai acumulando até você apagar.
+
+Se a busca automática estiver ligada, o systemd também guarda o que ela imprime: título, empresa, local e link das
+vagas novas e as consultas que falharam, com o termo e a cidade. Esse registro fica no computador e só você e o
+administrador leem (`journalctl --user -u busca-vagas`).
+
 Para começar do zero, apague o `perfil.json` (o app volta a perguntar o que você procura) e, se quiser que todas
 as vagas apareçam como novas, o `historico.tsv`.
 
@@ -25,10 +37,48 @@ como um navegador faria:
 
 - na busca, os termos das suas profissões, o nível e a sua cidade ou estado vão no endereço das consultas à Gupy,
   à Vagas.com.br e ao LinkedIn;
+- se uma das profissões é de tecnologia, o app consulta também o GitHub, o Programathor, o Remotive, o
+  Greenhouse e o Lever, com consultas fixas que não levam nada do seu perfil;
 - ao abrir uma vaga do LinkedIn, do Programathor ou da Vagas.com.br, o app baixa a página daquela vaga.
 
 O seu nome, o seu currículo e as suas habilidades não saem do computador. As habilidades servem só para calcular
-a nota, depois que as vagas chegam.
+a nota, depois que as vagas chegam. O app se identifica como `garimpo-vagas` e não manda nome, e-mail nem cookie.
+Como em qualquer acesso, cada site vê o seu endereço IP. LinkedIn, GitHub, Remotive, Greenhouse e Lever são
+empresas de fora do Brasil.
+
+## Termos de uso dos sites
+
+As consultas usam as páginas públicas, sem login. Cada site tem os próprios termos de uso, e alguns, como o do
+LinkedIn, proíbem coleta automatizada. O app consulta pouco: por padrão, 3 termos no LinkedIn, uma requisição a
+cada 5 segundos, e no LinkedIn e na Vagas.com.br ele para de consultar no primeiro bloqueio. Sem conta envolvida,
+o que acontece na prática é o site recusar o seu IP por um tempo (erro 429). Para não consultar o LinkedIn, ponha
+`linkedinTermos: 0` no `config.mjs`.
+
+## Privacidade e LGPD
+
+O projeto não recebe nenhum dado seu: não há servidor, conta, telemetria nem envio automático de erros. Os dados
+ficam no seu computador, com você. Mesmo assim, o app segue os princípios da LGPD (Lei 13.709/2018, art. 6º):
+
+- pede só o que a busca usa. O tutorial de currículo avisa para tirar CPF, RG, idade, estado civil, foto e
+  endereço completo, e nenhuma tela pede dado sensível (saúde, inclusive deficiência, religião, origem racial,
+  opinião política, vida sexual ou biometria);
+- grava os arquivos fechados para outras contas e apaga do histórico o que passou de 30 dias;
+- esta página lista o que fica guardado e o que sai do computador;
+- você apaga tudo quando quiser, com o comando abaixo.
+
+Para apagar os seus dados, rode na pasta do app. No Linux ou no Mac:
+
+```sh
+rm -rf perfil.json ultima-busca.json historico.tsv vagas.md curriculo-dados.json curriculo-pt.md curriculo-en.md curriculo-es.md curriculos
+```
+
+No PowerShell:
+
+```powershell
+Remove-Item -Recurse -Force perfil.json, ultima-busca.json, historico.tsv, vagas.md, curriculo-dados.json, curriculo-pt.md, curriculo-en.md, curriculo-es.md, curriculos -ErrorAction SilentlyContinue
+```
+
+O `cv.md`, se você criou, fica: ele não é do app.
 
 ## `perfil.json`
 
