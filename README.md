@@ -46,25 +46,20 @@ Se achar um erro ou tiver uma ideia, abra uma issue.
 
 ## Instalação
 
-Precisa de Python 3.10 ou mais novo com PyGObject, GTK 4, libadwaita 1.7 ou mais nova e Node.js 20.11 ou mais
-novo.
+Baixe o projeto pelo botão **Code › Download ZIP** e extraia, ou use `git clone`. Depois, dentro da pasta:
 
-| Sistema | Comando |
+| Sistema | Como instalar |
 |---|---|
-| Arch, Manjaro, CachyOS | `sudo pacman -S python-gobject gtk4 libadwaita nodejs` |
-| Fedora | `sudo dnf install python3-gobject gtk4 libadwaita nodejs` |
-| Debian 13, Ubuntu 25.04 ou mais novos | `sudo apt install python3-gi gir1.2-gtk-4.0 gir1.2-adw-1 nodejs` |
+| Linux: Arch, Manjaro, CachyOS, Fedora, Debian 13, Ubuntu 25.04 ou mais novo | `sh instalar.sh` no terminal |
+| Mac, com o [Homebrew](https://brew.sh) | `sh instalar.sh` no Terminal |
+| Windows 10 ou 11 | dois cliques em `instalar.cmd` |
 
-O Ubuntu 24.04 e o Debian 12 têm libadwaita e Node antigos demais.
+O instalador baixa o que falta (GTK 4, libadwaita, Python e Node.js), roda os auto-testes e põe o Garimpo Vagas
+no menu de aplicativos. No Linux ele pede a senha do `sudo`. O Ubuntu 24.04 e o Debian 12 têm libadwaita e Node
+antigos demais, e o instalador avisa.
 
-```sh
-git clone https://github.com/ArthurAngeloFollador/Garimpo_Vagas.git
-cd Garimpo_Vagas
-python3 app.py
-```
-
-Para Windows e Mac, para o atalho no menu de aplicativos e para buscar sozinho em horários fixos, veja
-[docs/instalacao.md](docs/instalacao.md).
+O instalador do Linux foi testado no Arch, no Fedora, no Debian 13 e no Ubuntu 26.04. O do Mac e o do Windows
+ainda não foram testados nesses sistemas. A instalação manual e a busca em horários fixos estão em [docs/instalacao.md](docs/instalacao.md).
 
 ## Como usar
 

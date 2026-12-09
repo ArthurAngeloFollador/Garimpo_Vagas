@@ -26,6 +26,7 @@ Algumas escolhas guiaram o código:
 | `curriculo.py` | O adaptador de currículo |
 | `guia.py` | O tutorial: regras, passos, exemplos em três idiomas, montagem do Markdown, revisão, detecção de idioma e tradução dos campos fixos |
 | `cargos.txt`, `cidades.tsv`, `estados.tsv` | Dados (veja [dados.md](dados.md)) |
+| `instalar.sh`, `instalar.cmd` | Instaladores: Linux e Mac, e Windows. O `.cmd` precisa de quebra de linha CRLF (o `.gitattributes` cuida disso) |
 | `app.garimpo.Garimpo.desktop` | Modelo do atalho no menu do Linux (`@PASTA@` é trocado na instalação) |
 | `systemd/` | Modelos do serviço e do timer da busca automática |
 

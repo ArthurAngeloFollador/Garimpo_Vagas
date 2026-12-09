@@ -9,6 +9,25 @@ um script Node.js que a interface chama. Por isso você precisa de:
 
 Nenhuma outra biblioteca é necessária. O app não usa `pip` nem `npm install`.
 
+## Instalação rápida
+
+Baixe o projeto (**Code › Download ZIP** no GitHub, e extraia) ou use `git clone`. O instalador fica na pasta:
+
+- **Linux:** `sh instalar.sh`. Instala os pacotes pelo `pacman`, `dnf` ou `apt` (pede a senha do `sudo`), confere
+  as versões, roda os auto-testes e cria o atalho em `~/.local/share/applications`.
+- **Mac:** com o [Homebrew](https://brew.sh) instalado, `sh instalar.sh`. Instala os pacotes pelo `brew`, roda os
+  auto-testes e cria o "Garimpo Vagas" em `~/Applications`, com o ícone padrão do macOS.
+- **Windows 10 ou 11:** dois cliques em `instalar.cmd`. Instala o MSYS2 pelo `winget` (o Windows pede permissão
+  de administrador), os pacotes pelo `pacman` do MSYS2, roda os auto-testes e cria o atalho no menu Iniciar. Se
+  o `winget` não existir no seu Windows, instale o [MSYS2](https://www.msys2.org) pelo site e rode o
+  `instalar.cmd` de novo.
+
+Se mudar a pasta de lugar, rode o instalador de novo: o atalho aponta para ela. O instalador não liga a busca em
+horários fixos; para isso, veja a seção do seu sistema abaixo.
+
+O instalador do Linux foi testado no Arch, no Fedora, no Debian 13 e no Ubuntu 26.04. O do Mac e o do Windows
+ainda não foram testados nesses sistemas. Se der erro, as seções abaixo fazem o mesmo passo a passo.
+
 ## Linux
 
 | Sistema | Comando |

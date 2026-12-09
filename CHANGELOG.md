@@ -3,6 +3,11 @@
 As versões seguem `MAJOR.MINOR.PATCH`. Enquanto o projeto estiver na versão 0, uma versão nova pode mudar o
 formato do `perfil.json` ou o comportamento da busca; quando isso acontecer, fica anotado aqui.
 
+## Não lançado
+
+- Instaladores: `instalar.sh` para Linux e Mac e `instalar.cmd` para Windows. Instalam o que falta, conferem as
+  versões, rodam os auto-testes e criam o atalho no menu.
+
 ## 0.1.1 - 2026-12-09
 
 Segurança e privacidade.
