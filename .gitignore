@@ -1,0 +1,14 @@
+# Dados pessoais criados pelo app. Ficam só no seu computador.
+perfil.json
+historico.tsv
+vagas.md
+ultima-busca.json
+curriculo-dados.json
+curriculo-*.md
+curriculos/
+cv.md
+*.bak
+
+# Python
+__pycache__/
+*.pyc

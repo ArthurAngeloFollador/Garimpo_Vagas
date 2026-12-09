@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Garimpo Vagas
+Comment=Vagas de qualquer área peneiradas, currículo adaptado e tutorial de currículo, sem IA
+Keywords=emprego;vagas;currículo;curriculo;trabalho;
+Exec=python3 "@PASTA@/app.py"
+Icon=@PASTA@/garimpo.svg
+StartupWMClass=app.garimpo.Garimpo
+Terminal=false
+Categories=Office;

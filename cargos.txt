@@ -1,0 +1,174 @@
+# Cargos que o app sugere enquanto você digita. Edite à vontade.
+# [Área] abre um grupo. Cada linha: Cargo | termos parecidos, separados por vírgula.
+# "presencial" depois da área: o app já desliga "Incluir vagas remotas" (nessas áreas, vaga marcada
+# como remota costuma ser loja ou campo que a empresa marcou errado).
+# O cargo e os termos marcados no app viram as buscas e o filtro de título.
+# Não precisa repetir feminino/plural: "vendedor" já pega "Vendedora" e "Vendedores".
+# Na área Tecnologia, a busca também usa GitHub, Programathor, Remotive e ATS de empresas.
+
+[Tecnologia]
+Desenvolvedor | programador, desenvolvedor de software, desenvolvedor web, full stack, front-end, back-end, developer, software engineer
+Desenvolvedor front-end | front-end, frontend developer, desenvolvedor react, desenvolvedor web
+Desenvolvedor back-end | back-end, backend developer, desenvolvedor node, desenvolvedor python, desenvolvedor java
+Desenvolvedor mobile | android, ios, flutter, react native, mobile developer
+Analista de sistemas | analista desenvolvedor, analista de software, analista programador
+Suporte técnico | analista de suporte, técnico de informática, help desk, service desk, suporte de ti
+Analista de dados | cientista de dados, analista de bi, engenheiro de dados, data analyst, business intelligence
+Analista de testes | qa, tester, analista de qualidade de software, quality assurance
+DevOps | engenheiro devops, sre, analista de infraestrutura, cloud engineer
+Segurança da informação | analista de segurança da informação, cibersegurança, security analyst, pentester
+Analista de redes | técnico de redes, administrador de redes, analista de telecom
+Designer UX | ui designer, ux/ui, product designer, designer de interface
+
+[Vendas e comércio] presencial
+Vendedor | consultor de vendas, vendedor externo, vendedor interno, atendente de loja, balconista
+Representante comercial | representante de vendas, executivo de vendas, consultor comercial
+Operador de caixa | caixa, operador de checkout, fiscal de caixa
+Repositor | repositor de mercadorias, auxiliar de loja, estoquista
+Promotor de vendas | promotor de merchandising, promotor, degustador
+Gerente de loja | subgerente de loja, gerente comercial, supervisor de loja
+Atendente de farmácia | balconista de farmácia, auxiliar de farmácia
+Vendedor de veículos | consultor de vendas automotivo, vendedor de carros, vendedor de motos
+Corretor de imóveis | corretor, consultor imobiliário
+Corretor de seguros | consultor de seguros, agente de seguros
+
+[Atendimento]
+Atendente | atendimento ao cliente, atendente de loja, atendente de sac, recepcionista
+Operador de telemarketing | teleatendimento, operador de call center, atendente de sac, televendas
+Recepcionista | recepção, atendente de recepção, recepcionista de clínica, secretária
+Analista de atendimento | assistente de atendimento, customer success, suporte ao cliente
+
+[Administrativo]
+Auxiliar administrativo | assistente administrativo, auxiliar de escritório, agente administrativo
+Assistente administrativo | auxiliar administrativo, analista administrativo
+Secretária | secretária executiva, assistente executiva, assistente de diretoria
+Auxiliar de departamento pessoal | assistente de departamento pessoal, analista de departamento pessoal, auxiliar de dp
+Faturista | auxiliar de faturamento, assistente de faturamento, analista de faturamento
+Comprador | assistente de compras, analista de compras, auxiliar de compras
+Almoxarife | auxiliar de almoxarifado, estoquista, conferente
+
+[Financeiro e contábil]
+Auxiliar financeiro | assistente financeiro, analista financeiro, contas a pagar, contas a receber
+Analista financeiro | assistente financeiro, analista de crédito, analista de cobrança, analista de tesouraria
+Auxiliar contábil | assistente contábil, analista contábil, auxiliar de contabilidade
+Contador | analista contábil, assistente contábil, controller
+Analista fiscal | assistente fiscal, auxiliar fiscal, analista tributário
+Escriturário | atendente bancário, assistente de agência, caixa de banco, gerente de relacionamento
+Analista de crédito | analista de cobrança, assistente de crédito, analista de risco
+
+[Recursos humanos]
+Auxiliar de RH | assistente de recursos humanos, analista de rh, auxiliar de recursos humanos
+Analista de recrutamento | recrutador, recrutamento e seleção, talent acquisition, tech recruiter
+Analista de departamento pessoal | assistente de departamento pessoal, analista de folha de pagamento
+
+[Marketing e comunicação]
+Analista de marketing | assistente de marketing, analista de marketing digital, marketing
+Social media | analista de mídias sociais, assistente de mídias sociais, community manager
+Designer gráfico | designer, diagramador, designer de marketing, ilustrador
+Redator | copywriter, redator publicitário, produtor de conteúdo, revisor de texto
+Jornalista | repórter, assessor de imprensa, editor de conteúdo
+Editor de vídeo | videomaker, fotógrafo, filmmaker
+
+[Saúde] presencial
+Técnico de enfermagem | auxiliar de enfermagem, técnico em enfermagem
+Enfermeiro | enfermeiro assistencial, enfermeiro do trabalho, enfermagem
+Médico | clínico geral, médico plantonista, médico do trabalho
+Farmacêutico | farmacêutico responsável técnico, farmacêutico hospitalar
+Fisioterapeuta | fisioterapia
+Psicólogo | psicólogo clínico, psicólogo organizacional
+Nutricionista | nutrição
+Dentista | cirurgião-dentista, odontologia
+Auxiliar de saúde bucal | técnico em saúde bucal, auxiliar de dentista
+Cuidador de idosos | cuidador, acompanhante de idosos
+Técnico em radiologia | técnico de raio-x, radiologia
+Analista de laboratório | biomédico, técnico de laboratório, auxiliar de laboratório
+
+[Educação]
+Professor | docente, educador, professor de educação infantil, professor de ensino fundamental
+Auxiliar de sala | auxiliar de classe, monitor escolar, auxiliar de educação infantil
+Professor de inglês | teacher, english teacher, instrutor de idiomas
+Instrutor | instrutor de treinamento, instrutor técnico, facilitador
+Pedagogo | coordenador pedagógico, orientador educacional
+Tutor | tutor ead, monitor, tutor online
+
+[Indústria e produção] presencial
+Auxiliar de produção | operador de produção, ajudante de produção, auxiliar de linha de produção
+Operador de máquinas | operador de máquina, operador de cnc, operador de injetora
+Técnico em segurança do trabalho | técnico de segurança do trabalho, segurança do trabalho
+Mecânico | mecânico industrial, mecânico de manutenção, mecânico automotivo
+Eletricista | eletricista industrial, eletricista de manutenção, eletricista predial
+Soldador | caldeireiro, serralheiro
+Técnico de manutenção | técnico eletromecânico, manutenção industrial, mecânico de manutenção
+Inspetor de qualidade | auxiliar de qualidade, técnico de qualidade, analista de qualidade
+Engenheiro de produção | analista de pcp, engenheiro de processos, engenheiro industrial
+Engenheiro mecânico | projetista mecânico, engenheiro de manutenção
+Torneiro mecânico | torneiro, fresador, operador de torno
+Costureira | costureiro, auxiliar de costura, modelista
+
+[Logística e transporte] presencial
+Motorista | motorista de caminhão, motorista carreteiro, motorista de ônibus, motorista entregador
+Entregador | motoboy, entregador de moto, ajudante de entrega
+Auxiliar de logística | assistente de logística, analista de logística, auxiliar de expedição
+Conferente | conferente de carga, conferente de mercadorias, separador de mercadorias
+Operador de empilhadeira | empilhadeirista
+Estoquista | auxiliar de estoque, almoxarife, repositor
+Ajudante de carga e descarga | carregador, auxiliar de carga e descarga
+
+[Construção e manutenção] presencial
+Pedreiro | servente de pedreiro, ajudante de obras
+Servente de obras | ajudante geral, ajudante de pedreiro, auxiliar de obras
+Pintor | pintor de obras, pintor predial, pintor automotivo
+Encanador | bombeiro hidráulico, encanador industrial
+Mestre de obras | encarregado de obras, encarregado de manutenção
+Engenheiro civil | engenheiro de obras, engenheiro de planejamento, técnico em edificações
+Arquiteto | arquiteto e urbanista, projetista, designer de interiores
+Zelador | auxiliar de manutenção predial, manutenção predial, porteiro
+
+[Alimentação e hotelaria] presencial
+Cozinheiro | auxiliar de cozinha, chef de cozinha, ajudante de cozinha
+Auxiliar de cozinha | ajudante de cozinha, copeiro, auxiliar de cozinha industrial
+Garçom | garçonete, cumim, atendente de restaurante
+Atendente de lanchonete | atendente de restaurante, chapeiro, atendente de fast food
+Padeiro | confeiteiro, auxiliar de padaria, auxiliar de confeitaria
+Barista | atendente de cafeteria
+Açougueiro | auxiliar de açougue, balconista de açougue
+Recepcionista de hotel | recepcionista, mensageiro de hotel
+Camareira | arrumadeira, governanta, auxiliar de hospedagem
+
+[Limpeza e serviços gerais] presencial
+Auxiliar de limpeza | auxiliar de serviços gerais, faxineira, higienização
+Auxiliar de serviços gerais | auxiliar de limpeza, ajudante geral, serviços gerais
+Porteiro | controlador de acesso, vigia, portaria
+Vigilante | segurança patrimonial, agente de segurança, vigia
+Jardineiro | auxiliar de jardinagem, paisagista
+Babá | cuidadora infantil, auxiliar de creche
+
+[Beleza e estética] presencial
+Cabeleireiro | barbeiro, auxiliar de cabeleireiro
+Manicure | pedicure, nail designer
+Esteticista | depiladora, massoterapeuta
+Maquiador | designer de sobrancelhas
+
+[Agronegócio] presencial
+Técnico agrícola | técnico em agropecuária, assistente técnico agrícola, auxiliar agrícola
+Engenheiro agrônomo | agrônomo, consultor agronômico
+Operador de máquinas agrícolas | tratorista, operador de colheitadeira, operador de trator
+Trabalhador rural | auxiliar de campo, trabalhador agrícola, auxiliar rural
+Veterinário | médico veterinário, auxiliar veterinário, zootecnista
+
+[Engenharia e ciência]
+Engenheiro eletricista | engenheiro elétrico, técnico em eletrotécnica
+Engenheiro químico | químico, analista químico, técnico químico
+Engenheiro ambiental | analista ambiental, técnico ambiental, gestor ambiental
+
+[Jurídico]
+Advogado | advogado trabalhista, advogado cível, assessor jurídico
+Assistente jurídico | auxiliar jurídico, paralegal, analista jurídico
+Analista de compliance | analista de contratos, analista jurídico
+
+[Gestão]
+Gerente de projetos | analista de projetos, coordenador de projetos, project manager, scrum master
+Analista de processos | analista de melhoria contínua, analista de planejamento, analista de negócios
+Product manager | product owner, gerente de produto, analista de produto
+Gerente administrativo | gerente de operações, gerente geral, coordenador administrativo
+Supervisor | supervisor de operações, coordenador, líder de equipe

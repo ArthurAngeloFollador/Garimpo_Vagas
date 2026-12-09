@@ -1,0 +1,7 @@
+[Unit]
+Description=Garimpo Vagas: busca automática de vagas (sem IA)
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/env node "@PASTA@/busca.mjs"

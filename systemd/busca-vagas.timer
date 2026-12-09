@@ -1,0 +1,9 @@
+[Unit]
+Description=Garimpo Vagas: busca de vagas 3x por dia
+
+[Timer]
+OnCalendar=*-*-* 09,13,18:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target
